@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Lavagna">
+    <meta name="application-name" content="Lavagna di Coppia">
+    <meta name="theme-color" content="#0b0f17">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b0f17'/%3E%3Crect x='10' y='10' width='108' height='108' rx='22' fill='%23161d2b' stroke='%23f43f5e' stroke-width='4'/%3E%3Cpath d='M64 92s-26-16.5-26-34a15 15 0 0 1 26-10.2A15 15 0 0 1 90 58c0 17.5-26 34-26 34z' fill='%23f43f5e'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b0f17'/%3E%3Crect x='10' y='10' width='108' height='108' rx='22' fill='%23161d2b' stroke='%23f43f5e' stroke-width='4'/%3E%3Cpath d='M64 92s-26-16.5-26-34a15 15 0 0 1 26-10.2A15 15 0 0 1 90 58c0 17.5-26 34-26 34z' fill='%23f43f5e'/%3E%3C/svg%3E">
+    <title>Lavagna di Coppia</title>
+    <style>
+        /* =========================================================
+           1. DESIGN TOKENS & RESET (100% NATIVE CSS, ZERO CDN)
+           ========================================================= */
+        :root {
+            --bg-base: #0b0f17;
+            --bg-surface: rgba(22, 29, 43, 0.80);
+            --bg-surface-solid: #161d2b;
+            --bg-elevated: rgba(30, 41, 59, 0.68);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --emerald: #10b981;
+            --emerald-bg: rgba(16, 185, 129, 0.15);
+            --rose: #f43f5e;
+            --rose-bg: rgba(244, 63, 94, 0.15);
+            --amber: #f59e0b;
+            --amber-bg: rgba(245, 158, 11, 0.16);
+            --sky: #38bdf8;
+            --sky-bg: rgba(56, 189, 248, 0.16);
+            --violet: #a78bfa;
+            --violet-bg: rgba(167, 139, 250, 0.16);
+
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --radius-full: 9999px;
+
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(244, 63, 94, 0.11), transparent 42%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.09), transparent 42%);
+            background-attachment: fixed;
+        }
+
+        button, input, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+        button:active { transform: scale(0.95); }
+
+        /* =========================================================
+           2. APP SHELL & GLASS CARDS
+           ========================================================= */
+        .app-shell {
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding-bottom: calc(36px + var(--safe-bottom));
+        }
+
+        @media (min-width: 560px) {
+            .app-shell {
+                margin: 20px auto;
+                min-height: calc(100vh - 40px);
+                border-radius: 32px;
+                border: 1px solid rgba(255, 255, 255, 0.07);
+                background: rgba(11, 15, 23, 0.72);
+                box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+                overflow: hidden;
+            }
+        }
+
+        .glass-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+        }
+
+        .main-content {
+            padding: 12px 14px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* =========================================================
+           3. STICKY HEADER
+           ========================================================= */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            padding: calc(12px + var(--safe-top)) 14px 12px;
+            background: rgba(11, 15, 23, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand-title {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lang-switch {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-full);
+            padding: 2px;
+        }
+        .lang-switch button {
+            padding: 4px 7px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        .lang-switch button.active {
+            background: var(--text-primary);
+            color: var(--bg-base);
+        }
+
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: var(--radius-full);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        .sync-pill:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .sync-dot.synced { background: var(--emerald); box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
+        .sync-dot.syncing { background: var(--amber); animation: pulse 1.1s infinite; }
+        .sync-dot.error { background: var(--rose); box-shadow: 0 0 8px rgba(244, 63, 94, 0.6); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-full);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+        .icon-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .mini-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 30px;
+            padding: 0 10px;
+            border-radius: var(--radius-full);
+            background: var(--rose-bg);
+            color: var(--rose);
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           4. WHITEBOARD CANVAS CARD
+           ========================================================= */
+        .board-card {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .board-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 2px;
+        }
+
+        .board-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .board-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tool-chip {
+            height: 32px;
+            padding: 0 10px;
+            border-radius: var(--radius-full);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .tool-chip:hover {
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+        .tool-chip.danger:hover {
+            color: var(--rose);
+            border-color: rgba(244, 63, 94, 0.4);
+            background: var(--rose-bg);
+        }
+
+        /* Dotted dark whiteboard canvas container */
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 4.3;
+            border-radius: var(--radius-lg);
+            background-color: #0e1420;
+            background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+        }
+
+        #draw-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .canvas-hint {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(148, 163, 184, 0.35);
+            text-align: center;
+            padding: 20px;
+            transition: opacity 0.2s ease;
+        }
+        .canvas-hint.hidden { opacity: 0; }
+
+        /* Drawing Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            background: rgba(11, 15, 23, 0.55);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .color-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .swatch {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .swatch.active {
+            transform: scale(1.18);
+            border-color: #ffffff;
+            box-shadow: 0 0 0 2px var(--bg-base), 0 0 12px rgba(255, 255, 255, 0.35);
+        }
+
+        .brush-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .size-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .size-btn.active {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: var(--text-primary);
+        }
+
+        .size-dot {
+            border-radius: 50%;
+            background: var(--text-primary);
+            display: block;
+        }
+
+        .eraser-btn {
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .eraser-btn.active {
+            background: var(--rose-bg);
+            border-color: var(--rose);
+            color: var(--rose);
+        }
+
+        .inline-confirm {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            background: var(--amber-bg);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            font-size: 12px;
+            color: #fde68a;
+        }
+        .inline-confirm.open { display: flex; }
+
+        .confirm-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .confirm-actions button { flex: 1; height: 36px; }
+
+        /* =========================================================
+           5. STICKY NOTES / MESSAGGINI SECTION
+           ========================================================= */
+        .notes-card {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .note-composer {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .note-input-row {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        .text-input {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border-radius: var(--radius-md);
+            background: rgba(11, 15, 23, 0.65);
+            border: 1px solid var(--border-subtle);
+            font-size: 14px;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        .text-input:focus { border-color: var(--rose); }
+
+        .note-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .note-colors {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .note-color-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+        }
+        .note-color-dot.active {
+            border-color: #ffffff;
+            transform: scale(1.15);
+        }
+
+        .author-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-primary {
+            height: 42px;
+            padding: 0 16px;
+            border-radius: var(--radius-md);
+            background: var(--text-primary);
+            color: var(--bg-base);
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .btn-primary:hover { opacity: 0.92; }
+
+        .btn-secondary {
+            height: 42px;
+            padding: 0 14px;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-danger {
+            height: 42px;
+            padding: 0 14px;
+            border-radius: var(--radius-md);
+            background: var(--rose-bg);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: var(--rose);
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* Sticky Notes Grid */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 360px) {
+            .notes-grid { grid-template-columns: 1fr; }
+        }
+
+        .sticky-note {
+            position: relative;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            min-height: 92px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            word-break: break-word;
+        }
+        .sticky-note.rose { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.30); }
+        .sticky-note.sky { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.28); }
+        .sticky-note.amber { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.30); }
+        .sticky-note.emerald { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.28); }
+        .sticky-note.violet { background: rgba(167, 139, 250, 0.15); border-color: rgba(167, 139, 250, 0.30); }
+
+        .sticky-text {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-primary);
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+
+        .sticky-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 10.5px;
+            color: var(--text-secondary);
+        }
+
+        .sticky-author {
+            font-weight: 700;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sticky-del {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            background: rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+        .sticky-del:hover {
+            color: var(--rose);
+            background: rgba(244, 63, 94, 0.2);
+        }
+
+        .empty-notes {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 18px 10px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        /* =========================================================
+           6. MODALS & TOAST
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.68);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 12px;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        @media (min-width: 520px) {
+            .modal-backdrop { align-items: center; }
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 450px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: var(--bg-surface-solid);
+            border: 1px solid var(--border-strong);
+            border-radius: 26px;
+            padding: 20px 18px calc(20px + var(--safe-bottom));
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .card-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .input-with-btn {
+            display: flex;
+            gap: 8px;
+        }
+
+        .cloud-error-box {
+            display: none;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--rose-bg);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #fecdd3;
+            font-size: 12px;
+            line-height: 1.45;
+            word-break: break-word;
+        }
+        .cloud-error-box.show { display: block; }
+
+        details.guide-box {
+            background: rgba(11, 15, 23, 0.55);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        details.guide-box summary {
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        details.guide-box ol {
+            padding-left: 18px;
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            line-height: 1.45;
+        }
+        details.guide-box code {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1px 5px;
+            border-radius: 5px;
+            color: var(--sky);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(20px + var(--safe-bottom));
+            transform: translate(-50%, 90px);
+            opacity: 0;
+            z-index: 100;
+            background: #f8fafc;
+            color: #0b0f17;
+            padding: 10px 16px;
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- 1. STICKY HEADER -->
+        <header class="top-header">
+            <h1 class="brand-title"><span>❤️</span> <span id="t-app-title">Lavagna</span></h1>
+            <div class="header-actions">
+                <button type="button" class="mini-btn" id="install-app-btn" style="display:none;" onclick="promptInstallApp()">+ App</button>
+                <div class="lang-switch" role="group" aria-label="Language">
+                    <button type="button" id="lang-it" onclick="setLanguage('it')">IT</button>
+                    <button type="button" id="lang-ua" onclick="setLanguage('ua')">UA</button>
+                    <button type="button" id="lang-en" onclick="setLanguage('en')">EN</button>
+                </div>
+                <button type="button" class="sync-pill" onclick="openCloudModal()">
+                    <span class="sync-dot" id="sync-dot"></span>
+                    <span id="sync-label">Cloud</span>
+                </button>
+                <button type="button" class="icon-btn" onclick="manualRefresh()" aria-label="Aggiorna" title="Aggiorna ora">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- 2. INTERACTIVE WHITEBOARD CANVAS -->
+            <section class="glass-card board-card">
+                <div class="board-head">
+                    <span id="t-board-title" class="board-title">Disegna qualcosa</span>
+                    <div class="board-actions">
+                        <button type="button" class="tool-chip" onclick="undoStroke()" title="Annulla">↩ <span id="t-undo">Annulla</span></button>
+                        <button type="button" class="tool-chip" onclick="saveBoardPNG()" title="Salva immagine">📷</button>
+                        <button type="button" class="tool-chip danger" onclick="toggleConfirm('clear-confirm', true)" title="Pulisci">🗑️</button>
+                    </div>
+                </div>
+
+                <!-- Inline Clear Confirmation -->
+                <div id="clear-confirm" class="inline-confirm">
+                    <span id="t-clear-ask">Cancellare tutto il disegno sulla lavagna?</span>
+                    <div class="confirm-actions">
+                        <button type="button" class="btn-secondary" id="t-cancel" onclick="toggleConfirm('clear-confirm', false)">Annulla</button>
+                        <button type="button" class="btn-danger" id="t-clear-yes" onclick="clearBoard()">Sì, pulisci</button>
+                    </div>
+                </div>
+
+                <!-- Drawing Canvas -->
+                <div class="canvas-wrap" id="canvas-wrap">
+                    <canvas id="draw-canvas"></canvas>
+                    <div id="canvas-hint" class="canvas-hint">Disegna col dito o col mouse ✨</div>
+                </div>
+
+                <!-- Colors & Brush Toolbar -->
+                <div class="toolbar">
+                    <div class="color-row" id="color-row">
+                        <button type="button" class="swatch active" data-color="#f8fafc" style="background:#f8fafc;" onclick="selectColor('#f8fafc', this)" aria-label="Bianco"></button>
+                        <button type="button" class="swatch" data-color="#f43f5e" style="background:#f43f5e;" onclick="selectColor('#f43f5e', this)" aria-label="Rosa"></button>
+                        <button type="button" class="swatch" data-color="#38bdf8" style="background:#38bdf8;" onclick="selectColor('#38bdf8', this)" aria-label="Azzurro"></button>
+                        <button type="button" class="swatch" data-color="#10b981" style="background:#10b981;" onclick="selectColor('#10b981', this)" aria-label="Verde"></button>
+                        <button type="button" class="swatch" data-color="#f59e0b" style="background:#f59e0b;" onclick="selectColor('#f59e0b', this)" aria-label="Giallo"></button>
+                        <button type="button" class="swatch" data-color="#a78bfa" style="background:#a78bfa;" onclick="selectColor('#a78bfa', this)" aria-label="Viola"></button>
+                    </div>
+
+                    <div class="brush-row">
+                        <button type="button" class="size-btn" data-size="0.004" onclick="selectSize(0.004, this)" aria-label="Fine">
+                            <span class="size-dot" style="width:5px; height:5px;"></span>
+                        </button>
+                        <button type="button" class="size-btn active" data-size="0.009" onclick="selectSize(0.009, this)" aria-label="Medio">
+                            <span class="size-dot" style="width:9px; height:9px;"></span>
+                        </button>
+                        <button type="button" class="size-btn" data-size="0.018" onclick="selectSize(0.018, this)" aria-label="Grosso">
+                            <span class="size-dot" style="width:14px; height:14px;"></span>
+                        </button>
+                        <button type="button" class="eraser-btn" id="eraser-btn" onclick="toggleEraser()">
+                            <span>🧼</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. STICKY NOTES / MESSAGGINI -->
+            <section class="glass-card notes-card">
+                <div class="board-head">
+                    <span id="t-notes-title" class="board-title">Messaggini & Post-it</span>
+                    <button type="button" class="author-pill" onclick="openProfileModal()">
+                        <span>✏️</span> <span id="author-display">Io</span>
+                    </button>
+                </div>
+
+                <form class="note-composer" onsubmit="handleAddNote(event)">
+                    <div class="note-input-row">
+                        <input type="text" id="note-input" class="text-input" placeholder="Lascia un messaggino..." maxlength="160" autocomplete="off">
+                        <button type="submit" id="t-send-btn" class="btn-primary">Invia</button>
+                    </div>
+                    <div class="note-meta-row">
+                        <div class="note-colors" id="note-color-picker">
+                            <button type="button" class="note-color-dot active" data-nc="rose" style="background:#f43f5e;" onclick="selectNoteColor('rose', this)"></button>
+                            <button type="button" class="note-color-dot" data-nc="sky" style="background:#38bdf8;" onclick="selectNoteColor('sky', this)"></button>
+                            <button type="button" class="note-color-dot" data-nc="amber" style="background:#f59e0b;" onclick="selectNoteColor('amber', this)"></button>
+                            <button type="button" class="note-color-dot" data-nc="emerald" style="background:#10b981;" onclick="selectNoteColor('emerald', this)"></button>
+                            <button type="button" class="note-color-dot" data-nc="violet" style="background:#a78bfa;" onclick="selectNoteColor('violet', this)"></button>
+                        </div>
+                        <span id="notes-count" class="card-sub">0</span>
+                    </div>
+                </form>
+
+                <div id="notes-grid" class="notes-grid"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 4. PROFILE NAME MODAL -->
+    <div id="profile-modal" class="modal-backdrop" onclick="if(event.target === this) closeProfileModal()">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <div id="t-profile-title" class="modal-title">Il tuo nome sui Post-it</div>
+                <button type="button" class="icon-btn" onclick="closeProfileModal()" aria-label="Chiudi">✕</button>
+            </div>
+            <div class="form-group">
+                <label id="t-profile-lbl" class="form-label" for="profile-name-input">Nome o Emoji (es. Glauco ❤️)</label>
+                <input type="text" id="profile-name-input" class="text-input" maxlength="20" placeholder="es. Glauco ❤️" autocomplete="off">
+            </div>
+            <button type="button" class="btn-primary" style="width:100%;" id="t-profile-save" onclick="saveProfileName()">Salva</button>
+        </div>
+    </div>
+
+    <!-- 5. GITHUB GIST CLOUD SYNC MODAL -->
+    <div id="cloud-modal" class="modal-backdrop" onclick="if(event.target === this) closeCloudModal()">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title">Cloud Sync (GitHub Gist)</div>
+                    <div id="cloud-meta" class="card-sub">Sincronizza disegni e messaggini tra i due telefoni</div>
+                </div>
+                <button type="button" class="icon-btn" onclick="closeCloudModal()" aria-label="Chiudi">✕</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="cloud-token">GitHub Personal Access Token</label>
+                <div class="input-with-btn">
+                    <input type="password" id="cloud-token" class="text-input" placeholder="ghp_..." autocomplete="off">
+                    <button type="button" class="btn-secondary" id="toggle-token-btn" onclick="toggleTokenVis()">Mostra</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="cloud-gist-id">Gist ID (opzionale: lo trova da solo)</label>
+                <div class="input-with-btn">
+                    <input type="text" id="cloud-gist-id" class="text-input" placeholder="Lascia vuoto per trovarlo o crearlo" autocomplete="off">
+                    <button type="button" class="btn-secondary" onclick="copyGistId()">Copia</button>
+                </div>
+            </div>
+
+            <details class="guide-box">
+                <summary>
+                    <span>Come collegare i due telefoni</span>
+                    <span>▾</span>
+                </summary>
+                <ol>
+                    <li>Incolla lo stesso Token <code>ghp_...</code> con permesso <code>gist</code> (puoi usare lo stesso del Budget o di Schengen: crea un file separato <code>lavagna_coppia_data.json</code>).</li>
+                    <li>Lascia vuoto <strong>Gist ID</strong> e premi <strong>Salva e Sincronizza ora</strong> sul primo telefono.</li>
+                    <li>Sul secondo telefono incolla lo stesso Token e premi <strong>Forza download dal Cloud</strong>.</li>
+                    <li>Quando l'app è aperta, controlla automaticamente ogni <strong>6 secondi</strong> se ci sono nuovi tratti o messaggini!</li>
+                </ol>
+            </details>
+
+            <div id="cloud-error-box" class="cloud-error-box"></div>
+
+            <button type="button" class="btn-primary" style="width:100%;" onclick="saveCloudAndSync()">Salva e Sincronizza ora</button>
+
+            <div id="download-confirm" class="inline-confirm">
+                <span>Scaricare subito la lavagna dal Cloud?</span>
+                <div class="confirm-actions">
+                    <button type="button" class="btn-secondary" onclick="toggleConfirm('download-confirm', false)">Annulla</button>
+                    <button type="button" class="btn-primary" onclick="forceDownloadCloud()">Sì, scarica</button>
+                </div>
+            </div>
+            <button type="button" class="btn-secondary" style="width:100%;" onclick="toggleConfirm('download-confirm', true)">Forza download dal Cloud</button>
+
+            <button type="button" class="btn-danger" style="width:100%;" onclick="disconnectCloud()">Disconnetti Cloud</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        /* =========================================================
+           1. TRANSLATIONS (IT, UA, EN)
+           ========================================================= */
+        const i18n = {
+            it: {
+                appTitle: 'Lavagna',
+                boardTitle: 'Disegna qualcosa',
+                undo: 'Annulla',
+                clearAsk: 'Cancellare tutto il disegno sulla lavagna?',
+                cancel: 'Annulla',
+                clearYes: 'Sì, pulisci',
+                canvasHint: 'Disegna col dito o col mouse ✨',
+                notesTitle: 'Messaggini & Post-it',
+                notePh: 'Lascia un messaggino...',
+                sendBtn: 'Invia',
+                emptyNotes: 'Nessun messaggino ancora. Scrivine uno qui sopra! 💌',
+                profileTitle: 'Il tuo nome sui Post-it',
+                profileLbl: 'Nome o Emoji (es. Glauco ❤️)',
+                profileSave: 'Salva',
+                cloudOff: 'Cloud',
+                cloudSynced: 'Live',
+                cloudSyncing: 'Sync...',
+                cloudErr: 'Errore',
+                savedImg: 'Disegno salvato!',
+                boardCleared: 'Lavagna pulita',
+                noteAdded: 'Messaggino inviato 💌',
+                updatedCloud: 'Lavagna aggiornata ✨'
+            },
+            ua: {
+                appTitle: 'Дошка',
+                boardTitle: 'Намалюй щось',
+                undo: 'Назад',
+                clearAsk: 'Очистити весь малюнок на дошці?',
+                cancel: 'Скасувати',
+                clearYes: 'Так, очистити',
+                canvasHint: 'Малюй пальцем або мишкою ✨',
+                notesTitle: 'Записки та стікери',
+                notePh: 'Залиш маленьке повідомлення...',
+                sendBtn: 'Надіслати',
+                emptyNotes: 'Записок ще немає. Напиши першу вище! 💌',
+                profileTitle: 'Твоє імʼя на стікерах',
+                profileLbl: 'Імʼя або емодзі (напр. ❤️)',
+                profileSave: 'Зберегти',
+                cloudOff: 'Хмара',
+                cloudSynced: 'Live',
+                cloudSyncing: 'Синхр...',
+                cloudErr: 'Помилка',
+                savedImg: 'Малюнок збережено!',
+                boardCleared: 'Дошку очищено',
+                noteAdded: 'Записку надіслано 💌',
+                updatedCloud: 'Дошку оновлено ✨'
+            },
+            en: {
+                appTitle: 'Board',
+                boardTitle: 'Draw something',
+                undo: 'Undo',
+                clearAsk: 'Clear the entire drawing on the board?',
+                cancel: 'Cancel',
+                clearYes: 'Yes, clear',
+                canvasHint: 'Draw with your finger or mouse ✨',
+                notesTitle: 'Sticky Notes',
+                notePh: 'Leave a little message...',
+                sendBtn: 'Send',
+                emptyNotes: 'No notes yet. Write one above! 💌',
+                profileTitle: 'Your name on notes',
+                profileLbl: 'Name or Emoji (e.g. Alex ❤️)',
+                profileSave: 'Save',
+                cloudOff: 'Cloud',
+                cloudSynced: 'Live',
+                cloudSyncing: 'Sync...',
+                cloudErr: 'Error',
+                savedImg: 'Drawing saved!',
+                boardCleared: 'Board cleared',
+                noteAdded: 'Note sent 💌',
+                updatedCloud: 'Board updated ✨'
+            }
+        };
+
+        /* =========================================================
+           2. CONSTANTS & STATE
+           ========================================================= */
+        const STORAGE_KEY = 'lavagna_coppia_state_v1';
+        const CLOUD_KEY = 'lavagna_coppia_cloud_v1';
+        const PROFILE_KEY = 'lavagna_coppia_profile_v1';
+        const GIST_FILE = 'lavagna_coppia_data.json';
+        const POLL_INTERVAL_MS = 6000;
+
+        function createDefaultState() {
+            return {
+                version: 1,
+                updatedAt: new Date().toISOString(),
+                clearedAt: 0,
+                strokes: [], // { id, ts, color, size, eraser, pts: [[x,y], ...] } (x,y in 0..1)
+                notes: [],   // { id, ts, text, author, color }
+                deletedNoteIds: []
+            };
+        }
+
+        let state = createDefaultState();
+        let cloud = { token: '', gistId: '', lastSync: null };
+        let profile = { lang: 'it', author: 'Io ❤️' };
+
+        // Drawing tool state
+        let currentColor = '#f8fafc';
+        let currentSize = 0.009;
+        let isEraser = false;
+        let currentNoteColor = 'rose';
+
+        // Active stroke state
+        let isDrawing = false;
+        let activeStroke = null;
+        let syncTimer = null;
+        let pollTimer = null;
+        let isSyncingNow = false;
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatNoteTime(ts) {
+            try {
+                const dt = new Date(ts);
+                return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            } catch (_) {
+                return '';
+            }
+        }
+
+        /* =========================================================
+           3. LOCAL PERSISTENCE
+           ========================================================= */
+        function loadLocal() {
+            try {
+                const rawProf = localStorage.getItem(PROFILE_KEY);
+                if (rawProf) profile = { ...profile, ...JSON.parse(rawProf) };
+            } catch (_) {}
+
+            try {
+                const rawCloud = localStorage.getItem(CLOUD_KEY);
+                if (rawCloud) cloud = { ...cloud, ...JSON.parse(rawCloud) };
+            } catch (_) {}
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.strokes)) {
+                        state = { ...createDefaultState(), ...parsed };
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function saveLocal(triggerSync = true) {
+            state.updatedAt = new Date().toISOString();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (_) {}
+            if (triggerSync && cloud.token) {
+                scheduleCloudSync();
+            }
+        }
+
+        function saveCloudCfg() {
+            try { localStorage.setItem(CLOUD_KEY, JSON.stringify(cloud)); } catch (_) {}
+        }
+
+        function saveProfileCfg() {
+            try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (_) {}
+        }
+
+        /* =========================================================
+           4. LANGUAGE & UI TRANSLATIONS
+           ========================================================= */
+        function setLanguage(lang) {
+            profile.lang = lang;
+            saveProfileCfg();
+            applyTranslations();
+            renderNotes();
+        }
+
+        function applyTranslations() {
+            const t = i18n[profile.lang] || i18n.it;
+            ['it', 'ua', 'en'].forEach(l => {
+                document.getElementById(`lang-${l}`).className = profile.lang === l ? 'active' : '';
+            });
+            document.getElementById('t-app-title').textContent = t.appTitle;
+            document.getElementById('t-board-title').textContent = t.boardTitle;
+            document.getElementById('t-undo').textContent = t.undo;
+            document.getElementById('t-clear-ask').textContent = t.clearAsk;
+            document.getElementById('t-cancel').textContent = t.cancel;
+            document.getElementById('t-clear-yes').textContent = t.clearYes;
+            document.getElementById('canvas-hint').textContent = t.canvasHint;
+            document.getElementById('t-notes-title').textContent = t.notesTitle;
+            document.getElementById('note-input').placeholder = t.notePh;
+            document.getElementById('t-send-btn').textContent = t.sendBtn;
+            document.getElementById('t-profile-title').textContent = t.profileTitle;
+            document.getElementById('t-profile-lbl').textContent = t.profileLbl;
+            document.getElementById('t-profile-save').textContent = t.profileSave;
+            document.getElementById('author-display').textContent = profile.author || 'Io ❤️';
+        }
+
+        /* =========================================================
+           5. HI-DPI VECTOR WHITEBOARD ENGINE
+           ========================================================= */
+        function resizeCanvas() {
+            const wrap = document.getElementById('canvas-wrap');
+            const canvas = document.getElementById('draw-canvas');
+            const dpr = window.devicePixelRatio || 1;
+            const W = wrap.clientWidth || 340;
+            const H = wrap.clientHeight || 365;
+            canvas.width = Math.round(W * dpr);
+            canvas.height = Math.round(H * dpr);
+            redrawBoard();
+        }
+
+        function drawStrokeOnCtx(ctx, stroke, W, H) {
+            const pts = stroke.pts;
+            if (!pts || pts.length === 0) return;
+
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = Math.max(2, (stroke.size || 0.009) * W);
+
+            if (stroke.eraser) {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.strokeStyle = 'rgba(0,0,0,1)';
+                ctx.fillStyle = 'rgba(0,0,0,1)';
+            } else {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = stroke.color || '#f8fafc';
+                ctx.fillStyle = stroke.color || '#f8fafc';
+            }
+
+            if (pts.length === 1) {
+                ctx.beginPath();
+                ctx.arc(pts[0][0] * W, pts[0][1] * H, ctx.lineWidth / 2, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(pts[0][0] * W, pts[0][1] * H);
+                for (let i = 1; i < pts.length - 1; i++) {
+                    const xc = ((pts[i][0] + pts[i + 1][0]) / 2) * W;
+                    const yc = ((pts[i][1] + pts[i + 1][1]) / 2) * H;
+                    ctx.quadraticCurveTo(pts[i][0] * W, pts[i][1] * H, xc, yc);
+                }
+                const last = pts[pts.length - 1];
+                ctx.lineTo(last[0] * W, last[1] * H);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function redrawBoard() {
+            const wrap = document.getElementById('canvas-wrap');
+            const canvas = document.getElementById('draw-canvas');
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const W = wrap.clientWidth || 340;
+            const H = wrap.clientHeight || 365;
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+
+            for (const st of state.strokes) {
+                drawStrokeOnCtx(ctx, st, W, H);
+            }
+            if (activeStroke) {
+                drawStrokeOnCtx(ctx, activeStroke, W, H);
+            }
+
+            const hint = document.getElementById('canvas-hint');
+            if (hint) {
+                hint.classList.toggle('hidden', state.strokes.length > 0 || !!activeStroke);
+            }
+        }
+
+        function getNormalizedPoint(e) {
+            const canvas = document.getElementById('draw-canvas');
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches && e.touches[0];
+            const clientX = touch ? touch.clientX : e.clientX;
+            const clientY = touch ? touch.clientY : e.clientY;
+            const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+            // Round to 4 decimals to keep JSON super compact
+            return [Math.round(x * 10000) / 10000, Math.round(y * 10000) / 10000];
+        }
+
+        function startDraw(e) {
+            if (e.button !== undefined && e.button !== 0) return;
+            e.preventDefault();
+            isDrawing = true;
+            const pt = getNormalizedPoint(e);
+            activeStroke = {
+                id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                ts: Date.now(),
+                color: currentColor,
+                size: isEraser ? Math.max(0.022, currentSize * 2.2) : currentSize,
+                eraser: isEraser,
+                pts: [pt]
+            };
+            redrawBoard();
+        }
+
+        function moveDraw(e) {
+            if (!isDrawing || !activeStroke) return;
+            e.preventDefault();
+            const pt = getNormalizedPoint(e);
+            const prev = activeStroke.pts[activeStroke.pts.length - 1];
+            // Skip micro-movements to keep strokes smooth & lightweight
+            if (Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) < 0.004) return;
+            activeStroke.pts.push(pt);
+            redrawBoard();
+        }
+
+        function endDraw() {
+            if (!isDrawing || !activeStroke) return;
+            isDrawing = false;
+            state.strokes.push(activeStroke);
+            // Keep max 260 strokes so Gist stays super fast
+            if (state.strokes.length > 260) {
+                state.strokes = state.strokes.slice(-260);
+            }
+            activeStroke = null;
+            redrawBoard();
+            saveLocal(true);
+        }
+
+        /* Tool controls */
+        function selectColor(hex, btn) {
+            currentColor = hex;
+            isEraser = false;
+            document.getElementById('eraser-btn').classList.remove('active');
+            document.querySelectorAll('.swatch').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
+        function selectSize(sz, btn) {
+            currentSize = sz;
+            document.querySelectorAll('.size-btn').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
+        function toggleEraser() {
+            isEraser = !isEraser;
+            document.getElementById('eraser-btn').classList.toggle('active', isEraser);
+        }
+
+        function undoStroke() {
+            if (state.strokes.length === 0) return;
+            state.strokes.pop();
+            redrawBoard();
+            saveLocal(true);
+        }
+
+        function clearBoard() {
+            state.strokes = [];
+            state.clearedAt = Date.now();
+            toggleConfirm('clear-confirm', false);
+            redrawBoard();
+            saveLocal(true);
+            showToast((i18n[profile.lang] || i18n.it).boardCleared);
+        }
+
+        function saveBoardPNG() {
+            const wrap = document.getElementById('canvas-wrap');
+            const W = (wrap.clientWidth || 360) * 2;
+            const H = (wrap.clientHeight || 385) * 2;
+            const out = document.createElement('canvas');
+            out.width = W;
+            out.height = H;
+            const ctx = out.getContext('2d');
+
+            // Dark background
+            ctx.fillStyle = '#0e1420';
+            ctx.fillRect(0, 0, W, H);
+
+            // Composite drawing layer
+            const layer = document.createElement('canvas');
+            layer.width = W;
+            layer.height = H;
+            const lctx = layer.getContext('2d');
+            for (const st of state.strokes) {
+                drawStrokeOnCtx(lctx, st, W, H);
+            }
+            ctx.drawImage(layer, 0, 0);
+
+            const a = document.createElement('a');
+            a.href = out.toDataURL('image/png');
+            a.download = `lavagna-${new Date().toISOString().slice(0, 10)}.png`;
+            a.click();
+            showToast((i18n[profile.lang] || i18n.it).savedImg);
+        }
+
+        /* =========================================================
+           6. STICKY NOTES / MESSAGGINI
+           ========================================================= */
+        function selectNoteColor(color, btn) {
+            currentNoteColor = color;
+            document.querySelectorAll('.note-color-dot').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
+        function handleAddNote(e) {
+            e.preventDefault();
+            const inp = document.getElementById('note-input');
+            const text = inp.value.trim();
+            if (!text) return;
+
+            state.notes.unshift({
+                id: 'nt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                ts: Date.now(),
+                text,
+                author: profile.author || 'Io ❤️',
+                color: currentNoteColor
+            });
+            if (state.notes.length > 40) state.notes = state.notes.slice(0, 40);
+
+            inp.value = '';
+            renderNotes();
+            saveLocal(true);
+            showToast((i18n[profile.lang] || i18n.it).noteAdded);
+        }
+
+        function deleteNote(id) {
+            state.notes = state.notes.filter(n => n.id !== id);
+            if (!Array.isArray(state.deletedNoteIds)) state.deletedNoteIds = [];
+            state.deletedNoteIds.push(id);
+            if (state.deletedNoteIds.length > 80) state.deletedNoteIds = state.deletedNoteIds.slice(-80);
+            renderNotes();
+            saveLocal(true);
+        }
+
+        function renderNotes() {
+            const t = i18n[profile.lang] || i18n.it;
+            const grid = document.getElementById('notes-grid');
+            document.getElementById('notes-count').textContent = `${state.notes.length}`;
+
+            if (!state.notes.length) {
+                grid.innerHTML = `<div class="empty-notes">${t.emptyNotes}</div>`;
+                return;
+            }
+
+            grid.innerHTML = state.notes.map(n => `
+                <article class="sticky-note ${escapeHtml(n.color || 'rose')}">
+                    <div class="sticky-text">${escapeHtml(n.text)}</div>
+                    <div class="sticky-footer">
+                        <span class="sticky-author">${escapeHtml(n.author || '')} · ${formatNoteTime(n.ts)}</span>
+                        <button type="button" class="sticky-del" onclick="deleteNote('${n.id}')" aria-label="Elimina">✕</button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function openProfileModal() {
+            document.getElementById('profile-name-input').value = profile.author || '';
+            document.getElementById('profile-modal').classList.add('open');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.remove('open');
+        }
+
+        function saveProfileName() {
+            const val = document.getElementById('profile-name-input').value.trim();
+            profile.author = val || 'Io ❤️';
+            saveProfileCfg();
+            document.getElementById('author-display').textContent = profile.author;
+            closeProfileModal();
+        }
+
+        /* =========================================================
+           7. SMART MERGE & GITHUB GIST CLOUD SYNC
+           ========================================================= */
+        function mergeRemoteState(remote) {
+            const clearedAt = Math.max(Number(state.clearedAt) || 0, Number(remote.clearedAt) || 0);
+
+            // Merge strokes newer than clearedAt by unique id
+            const strokeMap = new Map();
+            const addStroke = (st) => {
+                if (!st || !st.id) return;
+                if ((st.ts || 0) <= clearedAt) return;
+                if (!strokeMap.has(st.id)) strokeMap.set(st.id, st);
+            };
+            (remote.strokes || []).forEach(addStroke);
+            (state.strokes || []).forEach(addStroke);
+            const mergedStrokes = Array.from(strokeMap.values())
+                .sort((a, b) => (a.ts || 0) - (b.ts || 0))
+                .slice(-260);
+
+            // Merge notes respecting deletedNoteIds
+            const delSet = new Set([
+                ...(state.deletedNoteIds || []),
+                ...(remote.deletedNoteIds || [])
+            ]);
+            const noteMap = new Map();
+            const addNote = (n) => {
+                if (!n || !n.id || delSet.has(n.id)) return;
+                if (!noteMap.has(n.id)) noteMap.set(n.id, n);
+            };
+            (remote.notes || []).forEach(addNote);
+            (state.notes || []).forEach(addNote);
+            const mergedNotes = Array.from(noteMap.values())
+                .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+                .slice(0, 40);
+
+            const changed =
+                mergedStrokes.length !== state.strokes.length ||
+                mergedNotes.length !== state.notes.length ||
+                clearedAt !== state.clearedAt ||
+                (remote.updatedAt && remote.updatedAt !== state.updatedAt);
+
+            state.clearedAt = clearedAt;
+            state.strokes = mergedStrokes;
+            state.notes = mergedNotes;
+            state.deletedNoteIds = Array.from(delSet).slice(-80);
+            if (remote.updatedAt && remote.updatedAt > state.updatedAt) {
+                state.updatedAt = remote.updatedAt;
+            }
+            return changed;
+        }
+
+        function sanitizeToken(raw) {
+            return String(raw || '').trim().replace(/^(Bearer|token)\s+/i, '').replace(/\s+/g, '');
+        }
+
+        function sanitizeGistId(raw) {
+            const val = String(raw || '').trim().replace(/\/+$/, '');
+            if (!val) return '';
+            const parts = val.split('/');
+            return parts[parts.length - 1].split('?')[0].split('#')[0];
+        }
+
+        function setCloudError(msg) {
+            const box = document.getElementById('cloud-error-box');
+            if (!box) return;
+            if (msg) {
+                box.textContent = msg;
+                box.classList.add('show');
+            } else {
+                box.textContent = '';
+                box.classList.remove('show');
+            }
+        }
+
+        function explainGithubError(status, apiMsg, isNew) {
+            if (status === 401) return `Errore 401: Token non valido o scaduto. (${apiMsg || 'Bad credentials'})`;
+            if (status === 403 || (status === 404 && isNew)) {
+                return `Errore ${status}: il token non ha il permesso "gist". Usa "Tokens (classic)" con "gist" spuntato.`;
+            }
+            if (status === 404) return `Errore 404: Gist ID non trovato. Lascia vuoto il campo Gist ID.`;
+            return `Errore GitHub (${status}): ${apiMsg || 'richiesta rifiutata'}`;
+        }
+
+        function setSyncUI(status) {
+            const t = i18n[profile.lang] || i18n.it;
+            const dot = document.getElementById('sync-dot');
+            const lbl = document.getElementById('sync-label');
+            dot.className = `sync-dot ${status}`;
+            if (status === 'synced') lbl.textContent = t.cloudSynced;
+            else if (status === 'syncing') lbl.textContent = t.cloudSyncing;
+            else if (status === 'error') lbl.textContent = t.cloudErr;
+            else lbl.textContent = t.cloudOff;
+        }
+
+        function scheduleCloudSync() {
+            setSyncUI('syncing');
+            clearTimeout(syncTimer);
+            syncTimer = setTimeout(() => pushGist(false), 900);
+        }
+
+        async function findExistingBoardGist(token) {
+            const res = await fetch('https://api.github.com/gists?per_page=50', {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json'
+                }
+            });
+            if (!res.ok) {
+                let apiMsg = '';
+                try { apiMsg = (await res.json()).message || ''; } catch (_) {}
+                throw new Error(explainGithubError(res.status, apiMsg, true));
+            }
+            const list = await res.json();
+            if (!Array.isArray(list)) return null;
+            const found = list.find(g => g.files && g.files[GIST_FILE]);
+            return found ? found.id : null;
+        }
+
+        async function pushGist(manual = false) {
+            cloud.token = sanitizeToken(cloud.token);
+            cloud.gistId = sanitizeGistId(cloud.gistId);
+
+            if (!cloud.token) {
+                setSyncUI('');
+                if (manual) {
+                    setCloudError('Inserisci prima il Personal Access Token (ghp_...).');
+                    showToast('Inserisci il Token GitHub');
+                }
+                return;
+            }
+
+            isSyncingNow = true;
+            setCloudError('');
+            setSyncUI('syncing');
+
+            try {
+                // If no gistId yet, try finding an existing board gist first to avoid duplicates
+                if (!cloud.gistId) {
+                    const existingId = await findExistingBoardGist(cloud.token);
+                    if (existingId) {
+                        cloud.gistId = existingId;
+                        document.getElementById('cloud-gist-id').value = existingId;
+                    }
+                }
+
+                const isNew = !cloud.gistId;
+                const url = isNew
+                    ? 'https://api.github.com/gists'
+                    : `https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`;
+
+                const payload = {
+                    description: 'Lavagna di Coppia — Backup Privato',
+                    public: false,
+                    files: {
+                        [GIST_FILE]: { content: JSON.stringify(state) }
+                    }
+                };
+
+                const res = await fetch(url, {
+                    method: isNew ? 'POST' : 'PATCH',
+                    headers: {
+                        'Authorization': `Bearer ${cloud.token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) {
+                    let apiMsg = '';
+                    try { apiMsg = (await res.json()).message || ''; } catch (_) {}
+                    throw new Error(explainGithubError(res.status, apiMsg, isNew));
+                }
+
+                const data = await res.json();
+                if (data && data.id) {
+                    cloud.gistId = data.id;
+                    const gistInput = document.getElementById('cloud-gist-id');
+                    if (gistInput) gistInput.value = data.id;
+                }
+                cloud.lastSync = new Date().toISOString();
+                saveCloudCfg();
+                setSyncUI('synced');
+                updateCloudMeta();
+                startPolling();
+                if (manual) showToast(isNew ? 'Lavagna creata sul Cloud!' : 'Sincronizzato!');
+            } catch (err) {
+                setSyncUI('error');
+                if (manual) {
+                    setCloudError(err && err.message ? err.message : 'Errore di rete.');
+                    showToast('Errore sincronizzazione');
+                }
+            } finally {
+                isSyncingNow = false;
+            }
+        }
+
+        async function pullGist(silent = true, replaceAll = false) {
+            if (isSyncingNow || isDrawing) return;
+            cloud.token = sanitizeToken(cloud.token);
+            cloud.gistId = sanitizeGistId(cloud.gistId);
+
+            if (!cloud.token || (silent && !cloud.gistId)) {
+                if (!cloud.token) setSyncUI('');
+                return;
+            }
+
+            isSyncingNow = true;
+            if (!silent) {
+                setCloudError('');
+                setSyncUI('syncing');
+            }
+
+            try {
+                if (!cloud.gistId) {
+                    const discoveredId = await findExistingBoardGist(cloud.token);
+                    if (!discoveredId) {
+                        throw new Error('Nessuna lavagna trovata su questo account. Salva prima dal primo dispositivo.');
+                    }
+                    cloud.gistId = discoveredId;
+                    document.getElementById('cloud-gist-id').value = discoveredId;
+                    saveCloudCfg();
+                }
+
+                const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`, {
+                    cache: 'no-store',
+                    headers: {
+                        'Authorization': `Bearer ${cloud.token}`,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+
+                if (!res.ok) {
+                    let apiMsg = '';
+                    try { apiMsg = (await res.json()).message || ''; } catch (_) {}
+                    throw new Error(explainGithubError(res.status, apiMsg, false));
+                }
+
+                const data = await res.json();
+                const file = data.files && data.files[GIST_FILE];
+                if (!file || !file.content) throw new Error(`File "${GIST_FILE}" non trovato nel Gist.`);
+
+                const remote = JSON.parse(file.content);
+                let changed = false;
+
+                if (replaceAll) {
+                    state = { ...createDefaultState(), ...remote, version: 1 };
+                    changed = true;
+                } else {
+                    changed = mergeRemoteState(remote);
+                }
+
+                if (changed) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    redrawBoard();
+                    renderNotes();
+                    if (!silent) showToast((i18n[profile.lang] || i18n.it).updatedCloud);
+                }
+
+                cloud.lastSync = new Date().toISOString();
+                saveCloudCfg();
+                setSyncUI('synced');
+                updateCloudMeta();
+                startPolling();
+            } catch (err) {
+                setSyncUI('error');
+                if (!silent) {
+                    setCloudError(err && err.message ? err.message : 'Errore download dal Cloud');
+                    showToast('Errore download');
+                }
+            } finally {
+                isSyncingNow = false;
+            }
+        }
+
+        function startPolling() {
+            if (pollTimer) clearInterval(pollTimer);
+            if (!cloud.token || !cloud.gistId) return;
+            pollTimer = setInterval(() => {
+                if (document.visibilityState === 'visible' && !isDrawing && !syncTimer) {
+                    pullGist(true, false);
+                }
+            }, POLL_INTERVAL_MS);
+        }
+
+        function manualRefresh() {
+            if (!cloud.token) {
+                openCloudModal();
+                return;
+            }
+            pullGist(false, false);
+        }
+
+        /* Cloud Modal helpers */
+        function openCloudModal() {
+            document.getElementById('cloud-token').value = cloud.token || '';
+            document.getElementById('cloud-gist-id').value = cloud.gistId || '';
+            document.getElementById('cloud-token').type = 'password';
+            document.getElementById('toggle-token-btn').textContent = 'Mostra';
+            toggleConfirm('download-confirm', false);
+            setCloudError('');
+            updateCloudMeta();
+            document.getElementById('cloud-modal').classList.add('open');
+        }
+
+        function closeCloudModal() {
+            document.getElementById('cloud-modal').classList.remove('open');
+        }
+
+        function updateCloudMeta() {
+            const el = document.getElementById('cloud-meta');
+            if (cloud.lastSync) {
+                const dt = new Date(cloud.lastSync);
+                el.textContent = `Ultimo sync: ${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+            } else {
+                el.textContent = 'Sincronizza disegni e messaggini tra i due telefoni';
+            }
+        }
+
+        function toggleTokenVis() {
+            const inp = document.getElementById('cloud-token');
+            const btn = document.getElementById('toggle-token-btn');
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.textContent = show ? 'Nascondi' : 'Mostra';
+        }
+
+        function copyGistId() {
+            const val = sanitizeGistId(document.getElementById('cloud-gist-id').value);
+            if (!val) {
+                showToast('Nessun Gist ID da copiare');
+                return;
+            }
+            const temp = document.createElement('textarea');
+            temp.value = val;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Gist ID copiato!');
+            } catch (_) {
+                showToast('Copia manualmente');
+            }
+            document.body.removeChild(temp);
+        }
+
+        function saveCloudAndSync() {
+            cloud.token = sanitizeToken(document.getElementById('cloud-token').value);
+            cloud.gistId = sanitizeGistId(document.getElementById('cloud-gist-id').value);
+            document.getElementById('cloud-token').value = cloud.token;
+            document.getElementById('cloud-gist-id').value = cloud.gistId;
+            saveCloudCfg();
+            pushGist(true);
+        }
+
+        function forceDownloadCloud() {
+            cloud.token = sanitizeToken(document.getElementById('cloud-token').value);
+            cloud.gistId = sanitizeGistId(document.getElementById('cloud-gist-id').value);
+            document.getElementById('cloud-token').value = cloud.token;
+            document.getElementById('cloud-gist-id').value = cloud.gistId;
+            saveCloudCfg();
+            toggleConfirm('download-confirm', false);
+            if (!cloud.token) {
+                setCloudError('Inserisci il Token GitHub per trovare la lavagna.');
+                return;
+            }
+            pullGist(false, true);
+        }
+
+        function disconnectCloud() {
+            cloud = { token: '', gistId: '', lastSync: null };
+            saveCloudCfg();
+            if (pollTimer) clearInterval(pollTimer);
+            setCloudError('');
+            setSyncUI('');
+            closeCloudModal();
+            showToast('Cloud disconnesso');
+        }
+
+        function toggleConfirm(id, show) {
+            document.getElementById(id).classList.toggle('open', show);
+        }
+
+        /* =========================================================
+           8. PWA INSTALL & INIT
+           ========================================================= */
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('install-app-btn');
+            if (btn) btn.style.display = 'inline-flex';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('install-app-btn');
+            if (btn) btn.style.display = 'none';
+            showToast('App installata!');
+        });
+
+        async function promptInstallApp() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch (_) {}
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('install-app-btn');
+            if (btn) btn.style.display = 'none';
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && cloud.token && cloud.gistId) {
+                pullGist(true, false);
+            }
+        });
+
+        window.onload = function () {
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+
+            loadLocal();
+            applyTranslations();
+            resizeCanvas();
+            renderNotes();
+
+            const canvas = document.getElementById('draw-canvas');
+            canvas.addEventListener('mousedown', startDraw);
+            window.addEventListener('mousemove', moveDraw);
+            window.addEventListener('mouseup', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', moveDraw, { passive: false });
+            window.addEventListener('touchend', endDraw);
+            window.addEventListener('touchcancel', endDraw);
+
+            if (cloud.token && cloud.gistId) {
+                pullGist(true, false);
+                startPolling();
+            } else {
+                setSyncUI('');
+            }
+        };
+    </script>
+</body>
+</html>
