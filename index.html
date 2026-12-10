@@ -770,6 +770,86 @@
             transform: translate(-50%, 0);
             opacity: 1;
         }
+
+        /* =========================================================
+           7. WIDGET MODE (?widget=1) & FOCUS MODE (SOLO LAVAGNA)
+           ========================================================= */
+        body.focus-board .notes-card {
+            display: none;
+        }
+        body.focus-board .canvas-wrap {
+            aspect-ratio: 4 / 5.4;
+        }
+
+        body.widget-mode {
+            overflow: hidden;
+            background: #0e1420;
+        }
+        body.widget-mode .app-shell {
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            background: #0e1420;
+        }
+        body.widget-mode .top-header,
+        body.widget-mode .board-head,
+        body.widget-mode .toolbar,
+        body.widget-mode .notes-card,
+        body.widget-mode .inline-confirm {
+            display: none !important;
+        }
+        body.widget-mode .main-content {
+            padding: 0;
+            gap: 0;
+            height: 100vh;
+        }
+        body.widget-mode .board-card {
+            padding: 0;
+            gap: 0;
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            height: 100%;
+        }
+        body.widget-mode .canvas-wrap {
+            width: 100vw;
+            height: 100vh;
+            aspect-ratio: auto;
+            border: none;
+            border-radius: 0;
+        }
+        body.widget-mode #draw-canvas {
+            cursor: pointer;
+        }
+
+        .widget-fab {
+            display: none;
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            z-index: 20;
+            align-items: center;
+            gap: 6px;
+            height: 30px;
+            padding: 0 10px;
+            border-radius: var(--radius-full);
+            background: rgba(11, 15, 23, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-primary);
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        body.widget-mode .widget-fab {
+            display: inline-flex;
+        }
     </style>
 </head>
 <body>
@@ -803,6 +883,7 @@
                 <div class="board-head">
                     <span id="t-board-title" class="board-title">Disegna qualcosa</span>
                     <div class="board-actions">
+                        <button type="button" class="tool-chip" id="focus-btn" onclick="toggleFocusBoard()" title="Solo lavagna">⛶</button>
                         <button type="button" class="tool-chip" onclick="undoStroke()" title="Annulla">↩ <span id="t-undo">Annulla</span></button>
                         <button type="button" class="tool-chip" onclick="saveBoardPNG()" title="Salva immagine">📷</button>
                         <button type="button" class="tool-chip danger" onclick="toggleConfirm('clear-confirm', true)" title="Pulisci">🗑️</button>
@@ -822,6 +903,10 @@
                 <div class="canvas-wrap" id="canvas-wrap">
                     <canvas id="draw-canvas"></canvas>
                     <div id="canvas-hint" class="canvas-hint">Disegna col dito o col mouse ✨</div>
+                    <a id="widget-open-link" class="widget-fab" href="./" target="_top">
+                        <span class="sync-dot synced" id="widget-sync-dot"></span>
+                        <span>✏️</span>
+                    </a>
                 </div>
 
                 <!-- Colors & Brush Toolbar -->
@@ -951,6 +1036,8 @@
             </div>
             <button type="button" class="btn-secondary" style="width:100%;" onclick="toggleConfirm('download-confirm', true)">Forza download dal Cloud</button>
 
+            <button type="button" class="btn-secondary" style="width:100%;" onclick="copyWidgetLink()">📌 Copia link Widget (solo lavagna)</button>
+
             <button type="button" class="btn-danger" style="width:100%;" onclick="disconnectCloud()">Disconnetti Cloud</button>
         </div>
     </div>
@@ -1073,6 +1160,7 @@
         let syncTimer = null;
         let pollTimer = null;
         let isSyncingNow = false;
+        let isWidgetMode = false;
 
         let toastTimer = null;
         function showToast(msg) {
@@ -1263,6 +1351,7 @@
         }
 
         function startDraw(e) {
+            if (isWidgetMode) return;
             if (e.button !== undefined && e.button !== 0) return;
             e.preventDefault();
             isDrawing = true;
@@ -1320,6 +1409,13 @@
         function toggleEraser() {
             isEraser = !isEraser;
             document.getElementById('eraser-btn').classList.toggle('active', isEraser);
+        }
+
+        function toggleFocusBoard() {
+            const on = document.body.classList.toggle('focus-board');
+            const btn = document.getElementById('focus-btn');
+            if (btn) btn.style.color = on ? 'var(--rose)' : '';
+            setTimeout(resizeCanvas, 40);
         }
 
         function undoStroke() {
@@ -1531,8 +1627,10 @@
         function setSyncUI(status) {
             const t = i18n[profile.lang] || i18n.it;
             const dot = document.getElementById('sync-dot');
+            const wDot = document.getElementById('widget-sync-dot');
             const lbl = document.getElementById('sync-label');
             dot.className = `sync-dot ${status}`;
+            if (wDot) wDot.className = `sync-dot ${status || 'synced'}`;
             if (status === 'synced') lbl.textContent = t.cloudSynced;
             else if (status === 'syncing') lbl.textContent = t.cloudSyncing;
             else if (status === 'error') lbl.textContent = t.cloudErr;
@@ -1793,6 +1891,29 @@
             document.body.removeChild(temp);
         }
 
+        function copyWidgetLink() {
+            const tok = sanitizeToken(document.getElementById('cloud-token').value || cloud.token);
+            const gid = sanitizeGistId(document.getElementById('cloud-gist-id').value || cloud.gistId);
+            const base = location.href.split('?')[0].split('#')[0];
+            let url = `${base}?widget=1`;
+            if (tok && gid) {
+                url += `#t=${encodeURIComponent(tok)}&g=${encodeURIComponent(gid)}`;
+            }
+            const temp = document.createElement('textarea');
+            temp.value = url;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Link Widget copiato! 📌');
+            } catch (_) {
+                showToast('Copia manualmente');
+            }
+            document.body.removeChild(temp);
+        }
+
         function saveCloudAndSync() {
             cloud.token = sanitizeToken(document.getElementById('cloud-token').value);
             cloud.gistId = sanitizeGistId(document.getElementById('cloud-gist-id').value);
@@ -1872,6 +1993,24 @@
             }
 
             loadLocal();
+
+            // Check Widget Mode (?widget=1) and optional hash credentials (#t=...&g=...)
+            const params = new URLSearchParams(location.search);
+            isWidgetMode = params.get('widget') === '1';
+            if (location.hash && location.hash.length > 1) {
+                const hp = new URLSearchParams(location.hash.slice(1));
+                const ht = sanitizeToken(hp.get('t') || '');
+                const hg = sanitizeGistId(hp.get('g') || '');
+                if (ht) cloud.token = ht;
+                if (hg) cloud.gistId = hg;
+                if (ht || hg) saveCloudCfg();
+            }
+            if (isWidgetMode) {
+                document.body.classList.add('widget-mode');
+                const openLink = document.getElementById('widget-open-link');
+                if (openLink) openLink.href = location.href.split('?')[0].split('#')[0];
+            }
+
             applyTranslations();
             resizeCanvas();
             renderNotes();
